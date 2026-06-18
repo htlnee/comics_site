@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}КомиксГид{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="{{ url_for('index') }}" class="brand">Комикс<span>Гид</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('catalog') }}">Каталог</a>
+            <a href="{{ url_for('recommend_view') }}">Подбор</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('favorites') }}">Избранное</a>
+                <a href="{{ url_for('profile') }}">{{ current_user.username }}</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_dashboard') }}">Админ</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-sm">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Вход</a>
+                <a href="{{ url_for('register') }}" class="btn btn-sm">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="footer">
+    КомиксГид — система подбора развлекательного контента &middot; Курсовая работа, 2026
+</footer>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import comic_card %}
+{% block title %}{{ comic.title }} — КомиксГид{% endblock %}
+
+{% block content %}
+<div class="detail">
+    <div>
+        <img class="detail-cover" src="{{ url_for('static', filename='covers/' ~ comic.cover) }}" alt="{{ comic.title }}">
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('toggle_favorite', comic_id=comic.id) }}" style="margin-top:16px;">
+            <input type="hidden" name="next" value="{{ url_for('comic_detail', comic_id=comic.id) }}">
+            {% if in_favorites %}
+                <button class="btn btn-outline btn-block" type="submit">★ В избранном — убрать</button>
+            {% else %}
+                <button class="btn btn-block" type="submit">☆ В избранное</button>
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+
+    <div>
+        <h1>{{ comic.title }}</h1>
+        <div class="detail-meta">
+            <span class="rating-badge">★ {{ '%.1f'|format(comic.display_rating) }}</span>
+            &nbsp; <b>{{ comic.author }}</b> · {{ comic.year }}
+        </div>
+        <div>
+            {% for g in comic.genres %}<span class="badge badge-accent">{{ g.name }}</span>{% endfor %}
+        </div>
+        <p class="detail-desc">{{ comic.description }}</p>
+
+        <table class="info-table">
+            <tr><td>Издатель</td><td>{{ comic.publisher }}</td></tr>
+            <tr><td>Год выпуска</td><td>{{ comic.year }}</td></tr>
+            <tr><td>Объём</td><td>{{ comic.pages }} стр.</td></tr>
+            <tr><td>Возрастной рейтинг</td><td>{{ comic.age_rating }}</td></tr>
+            <tr><td>Статус</td><td>{{ comic.status }}</td></tr>
+            <tr><td>Редакционная оценка</td><td>{{ '%.1f'|format(comic.base_rating) }} / 10</td></tr>
+        </table>
+    </div>
+</div>
+
+<h2 class="section-title">Отзывы ({{ comic.reviews|length }})</h2>
+
+{% if current_user.is_authenticated %}
+<form method="post" action="{{ url_for('add_review', comic_id=comic.id) }}" class="review">
+    <div class="form-group">
+        <label>Ваша оценка (1–10)</label>
+        <select name="value">
+            {% for v in range(10, 0, -1) %}
+            <option value="{{ v }}" {% if user_review and user_review.value == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Отзыв (необязательно)</label>
+        <textarea name="text" placeholder="Поделитесь впечатлением...">{{ user_review.text if user_review else '' }}</textarea>
+    </div>
+    <button class="btn" type="submit">{{ 'Обновить отзыв' if user_review else 'Оставить отзыв' }}</button>
+</form>
+{% else %}
+<p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оставить отзыв и оценку.</p>
+{% endif %}
+
+{% for review in comic.reviews %}
+<div class="review">
+    <div class="review-head">
+        <span class="review-author">{{ review.user.username }}</span>
+        <span class="rating">★ {{ review.value }}/10</span>
+    </div>
+    {% if review.text %}<div>{{ review.text }}</div>{% endif %}
+</div>
+{% else %}
+<p>Пока нет отзывов. Станьте первым!</p>
+{% endfor %}
+
+{% if similar %}
+<h2 class="section-title">Похожие комиксы</h2>
+<div class="grid">
+    {% for c in similar %}{{ comic_card(c) }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

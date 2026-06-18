@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import comic_card %}
+{% block title %}КомиксГид — подбор комиксов{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Найди свой следующий любимый комикс</h1>
+    <p>КомиксГид помогает подобрать комиксы и графические романы под ваше
+       настроение и вкус: выбирайте жанры, фильтруйте по рейтингу и возрасту,
+       сохраняйте избранное и получайте персональные рекомендации.</p>
+    <a href="{{ url_for('recommend_view') }}" class="btn">Подобрать комикс</a>
+    <a href="{{ url_for('catalog') }}" class="btn btn-outline">Открыть каталог</a>
+</div>
+
+<h2 class="section-title">Топ по рейтингу</h2>
+<div class="grid">
+    {% for comic in top %}{{ comic_card(comic) }}{% endfor %}
+</div>
+
+<h2 class="section-title">Недавно добавленные</h2>
+<div class="grid">
+    {% for comic in newest %}{{ comic_card(comic) }}{% endfor %}
+</div>
+{% endblock %}

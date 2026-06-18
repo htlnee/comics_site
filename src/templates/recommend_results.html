@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Результаты подбора — КомиксГид{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Результаты подбора</h1>
+<p class="page-subtitle">Комиксы отсортированы по степени соответствия вашим предпочтениям.</p>
+<a href="{{ url_for('recommend_view') }}" class="btn btn-outline btn-sm">← Изменить параметры</a>
+
+{% if results %}
+<div class="grid" style="margin-top:20px;">
+    {% for comic, score in results %}
+    <a href="{{ url_for('comic_detail', comic_id=comic.id) }}" class="card">
+        <img class="card-cover" src="{{ url_for('static', filename='covers/' ~ comic.cover) }}" alt="{{ comic.title }}">
+        <div class="card-body">
+            <div class="card-title">{{ comic.title }}</div>
+            <div class="card-meta">{{ comic.author }} · {{ comic.year }}</div>
+            <div>
+                <span class="rating-badge">★ {{ '%.1f'|format(comic.display_rating) }}</span>
+                <span class="badge badge-accent">Совпадение {{ (score * 100)|round|int }}%</span>
+            </div>
+            <div class="card-genres">{{ comic.genre_names[:2]|join(' • ') }}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p style="margin-top:20px;">Не нашлось комиксов под заданные условия. Попробуйте
+   смягчить фильтры (например, понизить минимальный рейтинг).</p>
+{% endif %}
+{% endblock %}

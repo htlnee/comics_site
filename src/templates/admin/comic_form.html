@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if comic else 'Новый комикс' }} — КомиксГид{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ 'Редактирование комикса' if comic else 'Добавление комикса' }}</h1>
+
+<form method="post" class="auth-box" style="max-width:640px;">
+    <div class="form-group">
+        <label>Название</label>
+        <input type="text" name="title" value="{{ comic.title if comic else '' }}" required>
+    </div>
+    <div class="form-group">
+        <label>Автор</label>
+        <input type="text" name="author" value="{{ comic.author if comic else '' }}">
+    </div>
+    <div class="form-group">
+        <label>Издатель</label>
+        <input type="text" name="publisher" value="{{ comic.publisher if comic else '' }}">
+    </div>
+    <div style="display:flex; gap:14px;">
+        <div class="form-group" style="flex:1;">
+            <label>Год</label>
+            <input type="number" name="year" value="{{ comic.year if comic else '' }}">
+        </div>
+        <div class="form-group" style="flex:1;">
+            <label>Страниц</label>
+            <input type="number" name="pages" value="{{ comic.pages if comic else '' }}">
+        </div>
+        <div class="form-group" style="flex:1;">
+            <label>Рейтинг (0–10)</label>
+            <input type="number" step="0.1" name="base_rating" value="{{ comic.base_rating if comic else '' }}">
+        </div>
+    </div>
+    <div style="display:flex; gap:14px;">
+        <div class="form-group" style="flex:1;">
+            <label>Возраст</label>
+            <select name="age_rating">
+                {% for a in ['0+','6+','12+','16+','18+'] %}
+                <option value="{{ a }}" {% if comic and comic.age_rating == a %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="flex:1;">
+            <label>Статус</label>
+            <select name="status">
+                {% for s in ['Завершён','Выходит'] %}
+                <option value="{{ s }}" {% if comic and comic.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Имя файла обложки (в static/covers)</label>
+        <input type="text" name="cover" value="{{ comic.cover if comic else 'default.svg' }}">
+    </div>
+    <div class="form-group">
+        <label>Описание</label>
+        <textarea name="description">{{ comic.description if comic else '' }}</textarea>
+    </div>
+    <div class="form-group">
+        <label>Жанры</label>
+        <div class="genre-pick">
+            {% set comic_genre_ids = comic.genres|map(attribute='id')|list if comic else [] %}
+            {% for g in all_genres %}
+            <label>
+                <input type="checkbox" name="genres" value="{{ g.id }}" {% if g.id in comic_genre_ids %}checked{% endif %}>
+                <span>{{ g.name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    <button class="btn" type="submit">Сохранить</button>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Отмена</a>
+</form>
+{% endblock %}

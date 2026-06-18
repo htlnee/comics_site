@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — КомиксГид{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    <h1>Регистрация</h1>
+    <form method="post">
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            <input type="text" name="username" required autofocus>
+        </div>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required>
+        </div>
+        <div class="form-group">
+            <label>Повторите пароль</label>
+            <input type="password" name="password2" required>
+        </div>
+        <button class="btn btn-block" type="submit">Создать аккаунт</button>
+    </form>
+    <p style="margin-top:16px; text-align:center; color:var(--muted);">
+        Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>
+    </p>
+</div>
+{% endblock %}

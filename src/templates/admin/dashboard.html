@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель — КомиксГид{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Панель администратора</h1>
+<p class="page-subtitle">Управление каталогом комиксов.</p>
+
+<div class="stats">
+    <div class="stat-card"><div class="stat-num">{{ stats.comics }}</div><div class="stat-label">комиксов</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.users }}</div><div class="stat-label">пользователей</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.reviews }}</div><div class="stat-label">отзывов</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.genres }}</div><div class="stat-label">жанров</div></div>
+</div>
+
+<a href="{{ url_for('admin_comic_new') }}" class="btn" style="margin-bottom:18px;">+ Добавить комикс</a>
+
+<table class="table">
+    <thead>
+        <tr><th>Название</th><th>Автор</th><th>Год</th><th>Рейтинг</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+        {% for comic in comics %}
+        <tr>
+            <td><a href="{{ url_for('comic_detail', comic_id=comic.id) }}">{{ comic.title }}</a></td>
+            <td>{{ comic.author }}</td>
+            <td>{{ comic.year }}</td>
+            <td><span class="rating">★ {{ '%.1f'|format(comic.display_rating) }}</span></td>
+            <td>
+                <a href="{{ url_for('admin_comic_edit', comic_id=comic.id) }}" class="btn btn-outline btn-sm">Изменить</a>
+                <form method="post" action="{{ url_for('admin_comic_delete', comic_id=comic.id) }}" style="display:inline;"
+                      onsubmit="return confirm('Удалить комикс «{{ comic.title }}»?');">
+                    <button class="btn btn-danger btn-sm" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

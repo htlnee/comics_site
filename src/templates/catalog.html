@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import comic_card %}
+{% block title %}Каталог — КомиксГид{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Каталог комиксов</h1>
+<p class="page-subtitle">Найдено: {{ total }} {{ 'комикс' if total % 10 == 1 and total % 100 != 11 else 'комиксов' }}</p>
+
+<form class="filters" method="get" action="{{ url_for('catalog') }}">
+    <div class="field" style="flex:2; min-width:220px;">
+        <label>Поиск по названию или автору</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="Например: Бэтмен">
+    </div>
+    <div class="field">
+        <label>Жанр</label>
+        <select name="genre">
+            <option value="">Все жанры</option>
+            {% for g in all_genres %}
+                <option value="{{ g.id }}" {% if genre_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label>Возраст</label>
+        <select name="age">
+            <option value="">Любой</option>
+            {% for a in ['0+','6+','12+','16+','18+'] %}
+                <option value="{{ a }}" {% if age == a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label>Сортировка</label>
+        <select name="sort">
+            <option value="rating" {% if sort=='rating' %}selected{% endif %}>По рейтингу</option>
+            <option value="year" {% if sort=='year' %}selected{% endif %}>По году</option>
+            <option value="title" {% if sort=='title' %}selected{% endif %}>По названию</option>
+        </select>
+    </div>
+    <button class="btn" type="submit">Применить</button>
+</form>
+
+{% if comics %}
+<div class="grid">
+    {% for comic in comics %}{{ comic_card(comic) }}{% endfor %}
+</div>
+
+{% if pages > 1 %}
+<div class="pagination">
+    {% for p in range(1, pages + 1) %}
+        {% if p == page %}
+            <span class="active">{{ p }}</span>
+        {% else %}
+            <a href="{{ url_for('catalog', q=q, genre=genre_id, age=age, sort=sort, page=p) }}">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% else %}
+<p>По вашему запросу ничего не найдено. Попробуйте изменить фильтры.</p>
+{% endif %}
+{% endblock %}

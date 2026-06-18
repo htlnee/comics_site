@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import comic_card %}
+{% block title %}Избранное — КомиксГид{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Избранное</h1>
+<p class="page-subtitle">Комиксы, которые вы сохранили.</p>
+
+{% if comics %}
+<div class="grid">
+    {% for comic in comics %}{{ comic_card(comic) }}{% endfor %}
+</div>
+{% else %}
+<p>В избранном пока пусто. Загляните в <a href="{{ url_for('catalog') }}">каталог</a>
+   или воспользуйтесь <a href="{{ url_for('recommend_view') }}">подбором</a>.</p>
+{% endif %}
+{% endblock %}

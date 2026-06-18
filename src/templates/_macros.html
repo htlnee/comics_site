@@ -1,0 +1,15 @@
+{# Макрос карточки комикса, используется в каталоге, на главной и в подборе #}
+{% macro comic_card(comic) %}
+<a href="{{ url_for('comic_detail', comic_id=comic.id) }}" class="card">
+    <img class="card-cover" src="{{ url_for('static', filename='covers/' ~ comic.cover) }}" alt="{{ comic.title }}">
+    <div class="card-body">
+        <div class="card-title">{{ comic.title }}</div>
+        <div class="card-meta">{{ comic.author }} · {{ comic.year }}</div>
+        <div>
+            <span class="rating-badge">★ {{ '%.1f'|format(comic.display_rating) }}</span>
+            <span class="badge">{{ comic.age_rating }}</span>
+        </div>
+        <div class="card-genres">{{ comic.genre_names[:2]|join(' • ') }}</div>
+    </div>
+</a>
+{% endmacro %}
